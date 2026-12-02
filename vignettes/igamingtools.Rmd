@@ -1,0 +1,125 @@
+---
+title: "Getting started"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The package gives you slot game specifications in two ways: a snapshot that
+ships with the package, and functions for the live API. This vignette uses the
+snapshot only, so everything below runs without a network or a token.
+
+```{r}
+library(igamingtools)
+```
+
+## What is in the snapshot
+
+Five data frames are loaded with the package.
+
+```{r}
+sapply(list(slots = slots, rtp_variants = rtp_variants, bonus_buys = bonus_buys,
+            providers = providers, licences = licences), nrow)
+```
+
+`slots` has one row per game. The columns cover the game's maths (RTP,
+volatility, maximum win), its grid and mechanics, and its bonus economics.
+
+```{r}
+head(slots[, c("name", "provider_name", "game_category", "rtp_default",
+               "volatility", "max_win_x")])
+```
+
+Each row also says when the game was recorded and how many items could not
+be recorded. A missing value means the value was not found, not that it is
+zero.
+
+```{r}
+range(slots$captured_at)
+table(slots$coverage_gap_count)
+```
+
+## Joining the tables
+
+The tables join on slugs: `slot_slug` to `slots$slug`, and `provider_slug`
+to `providers$slug`.
+
+```{r}
+by_studio <- aggregate(rtp_default ~ provider_name, data = slots,
+                       FUN = function(x) round(median(x), 2))
+by_studio[order(by_studio$rtp_default), ]
+```
+
+Studios and the regulators that licensed them:
+
+```{r}
+lic <- merge(licences, providers[, c("slug", "name")],
+             by.x = "provider_slug", by.y = "slug")
+lic[order(lic$name), c("name", "authority", "jurisdiction")]
+```
+
+How common is a bonus buy, by kind of game?
+
+```{r}
+with(slots, table(game_category, has_bonus_buy, useNA = "ifany"))
+```
+
+Themes and features are pipe-separated slugs. Splitting them gives a count
+of the most frequent ones:
+
+```{r}
+themes <- unlist(strsplit(slots$themes[!is.na(slots$themes)], "|", fixed = TRUE))
+head(sort(table(themes), decreasing = TRUE), 10)
+```
+
+## The same through the API
+
+The snapshot is updated with each package release. For current data, use the
+API functions. They need a token in the `IGAMING_TOOLS_TOKEN` environment
+variable; the code below is not run when this vignette is built.
+
+```{r, eval = FALSE}
+# One page of games from one studio
+page <- igt_slots(provider = "bgaming", page_size = 50)
+attr(page, "next_url")   # where the next page starts
+
+# Every page at once
+everything <- igt_slots(provider = "bgaming", follow = TRUE)
+
+# One game, with all its details, as a list
+game <- igt_slot("sweet-bonanza-b7")
+game$rtp_variants
+
+# Studios, regulators, news
+igt_providers()
+igt_regulator_news("malta-gaming-authority")
+```
+
+Errors carry a class, so a script can handle the expected ones and stop on
+the rest:
+
+```{r, eval = FALSE}
+result <- tryCatch(
+  igt_slot("no-such-game"),
+  igt_not_found = function(e) NULL,
+  igt_rate_limited = function(e) {
+    message("Rate limited, try later")
+    NULL
+  }
+)
+```
+
+## Citing the data
+
+The data are CC BY 4.0. If you publish results based on them, please cite
+the dataset:
+
+```{r}
+citation("igamingtools")[1]
+```

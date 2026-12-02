@@ -1,0 +1,150 @@
+---
+title: "Expected value with real RTP versions"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Expected value with real RTP versions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This is a short exercise in expected value, using real numbers instead of
+textbook dice. It uses only the data bundled with the package.
+
+```{r}
+library(igamingtools)
+```
+
+## What RTP means
+
+A game's *return to player* (RTP) is the share of all stakes that it pays
+back on average, over a very large number of rounds. With an RTP of 96%, the
+expected return of a stake of 1 is 0.96, and the expected cost is
+`1 - 0.96 = 0.04`.
+
+Two things follow from the definition:
+
+* The expected cost of many rounds is the total amount staked times
+  `1 - RTP`. Staking 1 a thousand times at 96% costs 40 on average.
+* It is an average. A single session can end far above or far below it;
+  RTP says nothing about how wide that spread is.
+
+```{r}
+expected_cost <- function(staked, rtp_percent) staked * (1 - rtp_percent / 100)
+expected_cost(1000, 96)
+```
+
+## One game, several versions
+
+Many games are built in several RTP versions, and the operator running the
+game chooses which one. The player usually sees the same graphics and rules
+either way. `rtp_variants` lists every version recorded for each game.
+
+```{r}
+table(rtp_variants$variant)
+```
+
+We keep the versions that differ only by the operator's choice: the
+`default` one and the `operator_config` builds.
+
+```{r}
+builds <- subset(rtp_variants, variant %in% c("default", "operator_config"))
+spread <- tapply(builds$rtp, builds$slot_slug, function(x) max(x) - min(x))
+summary(spread[spread > 0])
+sum(spread > 0)
+```
+
+Take the game with the widest spread:
+
+```{r}
+widest <- names(which.max(spread))
+slots$name[slots$slug == widest]
+versions <- builds[builds$slot_slug == widest, c("rtp", "variant")]
+versions <- versions[order(versions$rtp), ]
+versions$cost_per_1000 <- expected_cost(1000, versions$rtp)
+versions
+```
+
+Same game, same stakes: the expected cost of 1,000 unit stakes ranges from
+`r round(min(versions$cost_per_1000), 1)` to
+`r round(max(versions$cost_per_1000), 1)`, depending only on which build is
+installed.
+
+```{r, fig.width = 6, fig.height = 3.5, fig.alt = "Expected cost of 1,000 unit stakes for each RTP version of one game"}
+barplot(versions$cost_per_1000, names.arg = paste0(versions$rtp, "%"),
+        ylab = "Expected cost of 1,000 unit stakes",
+        xlab = "RTP version", col = "grey70", border = NA)
+```
+
+## Bonus buy against the base game
+
+Some games let the player pay a fixed multiple of the stake to start the
+bonus round directly. That purchase often has its own RTP. With a price of
+`c` stakes and an RTP of `r_buy`, the expected cost of one purchase is
+`c * (1 - r_buy / 100)`. Spending the same `c` stakes on ordinary rounds at
+the default RTP `r_base` costs `c * (1 - r_base / 100)` on average.
+
+To keep the comparison clean we use games with exactly one bonus buy RTP and
+one default bonus buy price.
+
+```{r}
+buy_rtp <- subset(rtp_variants, variant == "bonus_buy")
+one_rtp <- names(which(table(buy_rtp$slot_slug) == 1))
+price <- subset(bonus_buys, is_default)
+
+games <- merge(
+  slots[, c("slug", "name", "rtp_default")],
+  buy_rtp[buy_rtp$slot_slug %in% one_rtp, c("slot_slug", "rtp")],
+  by.x = "slug", by.y = "slot_slug"
+)
+games <- merge(games, price[, c("slot_slug", "cost_x")],
+               by.x = "slug", by.y = "slot_slug")
+games <- games[!is.na(games$rtp_default), ]
+names(games)[names(games) == "rtp"] <- "rtp_buy"
+nrow(games)
+```
+
+Expected cost of one purchase, and of the same amount staked in the base game:
+
+```{r}
+games$cost_buy  <- expected_cost(games$cost_x, games$rtp_buy)
+games$cost_base <- expected_cost(games$cost_x, games$rtp_default)
+games$difference <- games$cost_buy - games$cost_base
+head(games[order(-abs(games$difference)),
+           c("name", "cost_x", "rtp_default", "rtp_buy", "cost_buy", "cost_base")])
+```
+
+How often is the purchase cheaper, equal or dearer on average than staking
+the same amount in the base game?
+
+```{r}
+table(sign(round(games$difference, 6)))
+summary(games$rtp_buy - games$rtp_default)
+```
+
+In most games the two RTPs are close, so per unit staked the purchase costs
+about the same on average as the base game. What changes is the size of the
+single decision: one purchase puts `cost_x` stakes at once on one outcome.
+
+```{r}
+summary(games$cost_x)
+```
+
+Expected value treats one purchase of 100 stakes and 100 separate rounds as
+the same amount. Their spread is very different, and that spread is not in
+this data.
+
+## What to take away
+
+* Expected cost = amount staked times `1 - RTP`. It is a long-run average,
+  never a forecast for one session.
+* The same game can carry different RTPs, chosen by the operator; the
+  difference is usually visible only in the game's rules.
+* A bonus purchase usually has a similar RTP to the base game, but it moves
+  a large stake in one step.
+
+The numbers come from the snapshot in this package. `citation("igamingtools")`
+shows how to cite them.
