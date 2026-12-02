@@ -1,0 +1,29 @@
+bibentry(
+  bibtype = "Misc",
+  header = "To cite the bundled data, please use:",
+  title = "iGaming Slot Specs",
+  author = person("iGaming Tools"),
+  year = "2026",
+  note = "Dataset, version 2026-12-01. Licensed under CC BY 4.0",
+  doi = "10.5281/zenodo.24331735",
+  url = "https://i-gaming.tools/",
+  textVersion = paste(
+    "iGaming Tools (2026). iGaming Slot Specs (version 2026-12-01).",
+    "CC BY 4.0. doi:10.5281/zenodo.24331735. https://i-gaming.tools/"
+  )
+)
+
+bibentry(
+  bibtype = "Manual",
+  header = "To cite the package, please use:",
+  title = "igamingtools: Slot Game Specifications from the 'iGaming Tools' API",
+  author = person("Arthur", "Wright"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://i-gaming.tools/",
+  textVersion = paste0(
+    "Wright A (2026). igamingtools: Slot Game Specifications from the ",
+    "'iGaming Tools' API. R package version ", meta$Version, ". ",
+    "https://i-gaming.tools/"
+  )
+)

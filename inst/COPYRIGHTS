@@ -1,0 +1,29 @@
+igamingtools: copyright and licence of the bundled data
+=======================================================
+
+The R code of this package is licensed under the MIT licence (see LICENSE).
+
+The data sets in data/ (slots, rtp_variants, bonus_buys, providers,
+licences) are a different work with a different licence. They are a snapshot
+of the dataset
+
+  iGaming Tools. iGaming Slot Specs, version 2026-12-01.
+  doi:10.5281/zenodo.24331735
+  https://i-gaming.tools/
+
+Copyright (c) 2026 iGaming Tools. The data are licensed under the Creative
+Commons Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+You may share and adapt the data for any purpose, including commercially,
+provided you give appropriate credit, link to the licence, and indicate if
+changes were made. Suggested credit:
+
+  Data: iGaming Tools, iGaming Slot Specs (2026-12-01), https://i-gaming.tools/,
+  doi:10.5281/zenodo.24331735
+
+Changes made for this package: columns were converted to R types (numbers,
+logicals, dates and times). No values were added, removed or respelled.
+
+Game titles, studio names and trademarks belong to their owners. The dataset
+contains no screenshots, artwork or game texts.
