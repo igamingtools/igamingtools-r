@@ -1,0 +1,7 @@
+^data-raw$
+^check$
+^cran-comments\.md$
+^\.Rbuildignore$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.gitignore$

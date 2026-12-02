@@ -1,0 +1,32 @@
+Package: igamingtools
+Type: Package
+Title: Slot Game Specifications from the 'iGaming Tools' API
+Version: 0.1.0
+Authors@R: c(
+    person("Arthur", "Wright", email = "hello@i-gaming.tools",
+           role = c("aut", "cre")),
+    person("iGaming Tools", role = c("cph", "fnd"))
+  )
+Description: Bundled tables of slot game specifications recorded from the
+    official demo versions published by game studios: return-to-player (RTP)
+    versions of each game, bonus purchase costs, bet limits, grid and
+    mechanics, studio profiles and regulatory licences. Functions wrap the
+    'iGaming Tools' REST API <https://i-gaming.tools/docs/> for current data
+    on games, studios, regulators, industry news, job vacancies and search
+    demand. The bundled tables are a snapshot of an open dataset released
+    under the Creative Commons Attribution 4.0 licence
+    <doi:10.5281/zenodo.24331735>.
+License: MIT + file LICENSE
+URL: https://i-gaming.tools/, https://i-gaming.tools/docs/,
+    https://github.com/igamingtools/igamingtools-r
+BugReports: https://github.com/igamingtools/igamingtools-r/issues
+Depends: R (>= 4.1)
+Imports: httr2 (>= 1.1.0), jsonlite, utils
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+LazyData: true
+LazyDataCompression: xz
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2

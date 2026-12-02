@@ -1,0 +1,6 @@
+# Логи и сборки проверки — локальные артефакты, не исходники пакета.
+check/*.log
+check/*.tar.gz
+check/*.Rcheck/
+data-raw/_src/
+.Rproj.user/
